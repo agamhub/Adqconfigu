@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Edit CSV Data</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', filename='styles.css') }}" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #3b82f6;
+            --background-color: #f8fafc;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+            --success-color: #22c55e;
+            --error-color: #ef4444;
+            --warning-color: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+
+        .content-card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .update-controls {
+            background-color: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-container {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background-color: var(--background-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            color: var(--text-color);
+            padding: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table tbody tr:hover {
+            background-color: var(--background-color);
+        }
+
+        .form-control, .form-select {
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 0.625rem 1rem;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            font-weight: 500;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #64748b;
+            border-color: #64748b;
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569;
+            border-color: #475569;
+            transform: translateY(-1px);
+        }
+
+        .alert {
+            border-radius: 0.5rem;
+            border: none;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-success {
+            background-color: #ecfdf5;
+            color: #065f46;
+        }
+
+        .alert-danger {
+            background-color: #fef2f2;
+            color: #991b1b;
+        }
+
+        .alert-warning {
+            background-color: #fffbeb;
+            color: #92400e;
+        }
+
+        .pagination {
+            gap: 0.25rem;
+            margin-top: 1.5rem;
+        }
+
+        .page-link {
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            color: var(--text-color);
+            background-color: white;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .page-link:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="content-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-table me-2"></i>Bulk Edit CSV Data
+                </h1>
+                <a href="{{ url_for('display_config') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Config
+                </a>
+            </div>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        {% set alert_type = 'info' %}
+                        {% set icon = 'info-circle' %}
+                        {% if category == 'success' %}
+                            {% set alert_type = 'success' %}
+                            {% set icon = 'check-circle' %}
+                        {% elif category == 'error' %}
+                            {% set alert_type = 'danger' %}
+                            {% set icon = 'exclamation-circle' %}
+                        {% elif category == 'warning' %}
+                            {% set alert_type = 'warning' %}
+                            {% set icon = 'exclamation-triangle' %}
+                        {% endif %}
+                        <div class="alert alert-{{ alert_type }} alert-dismissible fade show" role="alert">
+                            <i class="fas fa-{{ icon }} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('bulk_update') }}" method="POST" class="needs-validation" novalidate>
+                <div class="update-controls">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-filter me-2"></i>
+                        <h2 class="h5 mb-0">Update Filtered Rows</h2>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md">
+                            <label for="filter_column" class="form-label">
+                                <i class="fas fa-columns me-2"></i>Filter Column
+                            </label>
+                            <select id="filter_column" name="filter_column" required class="form-select">
+                                <option value="" disabled selected>Select Column</option>
+                                <option value="BatchName">BatchName</option>
+                            </select>
+                            <div class="invalid-feedback">Please select a filter column.</div>
+                        </div>
+                        <div class="col-md">
+                            <label for="filter_value" class="form-label">
+                                <i class="fas fa-search me-2"></i>Filter Value
+                            </label>
+                            <input type="text" id="filter_value" name="filter_value" required class="form-control"
+                                   placeholder="Enter the filter value (e.g., BATCH_FCT)">
+                            <div class="invalid-feedback">Please enter a filter value.</div>
+                        </div>
+                        <div class="col-md">
+                            <label for="column_name" class="form-label">
+                                <i class="fas fa-edit me-2"></i>Column to Update
+                            </label>
+                            <select id="column_name" name="column_name" required class="form-select">
+                                <option value="" disabled selected>Select Column</option>
+                                <option value="Flag">Flag</option>
+                                <option value="Delimiter">Delimiter</option>
+                            </select>
+                            <div class="invalid-feedback">Please select a column to update.</div>
+                        </div>
+                        <div class="col-md">
+                            <label for="new_value" class="form-label">
+                                <i class="fas fa-pen me-2"></i>New Value
+                            </label>
+                            <input type="text" id="new_value" name="new_value" required class="form-control"
+                                   placeholder="Enter the new value">
+                            <div class="invalid-feedback">Please enter a new value.</div>
+                        </div>
+                        <div class="col-md-auto d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-check me-2"></i>Apply Update
+                            </button>
+                        </div>
+                    </div>
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <small>Filter the rows, choose a column, enter the new value, and click "Apply Update".</small>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center mb-3">
+                    <i class="fas fa-table me-2"></i>
+                    <h2 class="h4 mb-0">CSV Data</h2>
+                </div>
+
+                {% if data %}
+                    <div class="table-container">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        {% for header in headers %}
+                                            {% if header != '_row_index' %}
+                                                <th scope="col">
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-sort me-2"></i>
+                                                        {{ header }}
+                                                    </div>
+                                                </th>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in data %}
+                                        <tr>
+                                            {% for header in headers %}
+                                                {% if header != '_row_index' %}
+                                                    <td>
+                                                        {% set value = row.get(header, '') %}
+                                                        {% if value|string|length > 50 %}
+                                                            <div class="text-truncate" style="max-width: 200px;" title="{{ value }}">
+                                                                {{ value }}
+                                                            </div>
+                                                        {% else %}
+                                                            {{ value }}
+                                                        {% endif %}
+                                                    </td>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {% if total_pages > 1 %}
+                            <nav aria-label="Page navigation" class="d-flex justify-content-center p-3 border-top">
+                                <ul class="pagination mb-0">
+                                    <li class="page-item {% if current_page <= 1 %}disabled{% endif %}">
+                                        <a class="page-link" href="{{ url_for('bulk_update', page=current_page-1) if current_page > 1 else '#' }}" {% if current_page <= 1 %}tabindex="-1" aria-disabled="true"{% endif %}>
+                                            <i class="fas fa-chevron-left"></i>
+                                        </a>
+                                    </li>
+
+                                    {% for page_num in pages_range %}
+                                        <li class="page-item {% if page_num == current_page %}active{% endif %}">
+                                            <a class="page-link" href="{{ url_for('bulk_update', page=page_num) }}">
+                                                {{ page_num }}
+                                            </a>
+                                        </li>
+                                    {% endfor %}
+
+                                    <li class="page-item {% if current_page >= total_pages %}disabled{% endif %}">
+                                        <a class="page-link" href="{{ url_for('bulk_update', page=current_page+1) if current_page < total_pages else '#' }}" {% if current_page >= total_pages %}tabindex="-1" aria-disabled="true"{% endif %}>
+                                            <i class="fas fa-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        No data found in the CSV file or the file could not be read. 
+                        <br>
+                        <small class="d-block mt-2">
+                            Ensure <code>'{{ config_filepath }}'</code> exists and is readable.
+                        </small>
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        // Form validation
+        (() => {
+            'use strict'
+            const forms = document.querySelectorAll('.needs-validation')
+            Array.from(forms).forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    } else {
+                        // Show loading state
+                        const submitBtn = form.querySelector('button[type="submit"]')
+                        if (submitBtn) {
+                            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...'
+                            submitBtn.disabled = true
+                        }
+                    }
+                    form.classList.add('was-validated')
+                })
+            })
+        })()
+
+        // Initialize tooltips
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'))
+        const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+
+        // Flash message auto-hide
+        const alerts = document.querySelectorAll('.alert:not(.alert-info)')
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                const closeBtn = alert.querySelector('.btn-close')
+                if (closeBtn) {
+                    closeBtn.click()
+                }
+            }, 5000)
+        })
+    </script>
+</body>
+</html>

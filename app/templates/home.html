@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADqconfigu</title>
+    <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="%230d6efd" d="M323.5 51.25C302.8 70.5 284 90.75 267.4 111.1C240.1 73.62 206.2 35.5 168 0C69.75 91.12 0 210 0 281.6C0 408.9 100.2 512 224 512s224-103.1 224-230.4C448 228.4 396 118.5 323.5 51.25zM304.1 391.9C282.4 407 255.8 416 226.9 416c-72.13 0-130.9-47.73-130.9-125.2c0-38.63 24.24-72.64 72.74-130.8c7 8 98.88 125.4 98.88 125.4l58.63-66.88c4.125 6.75 7.867 13.52 11.24 19.9C364.9 290.6 353.4 357.4 304.1 391.9z"/></svg>' />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-light">
+    <!-- Modern Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+                <i class="fas fa-fire text-primary"></i>
+                <span class="font-weight-bold">ADqconfigu</span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown menu-item">
+                        {% include 'configbar.html' %}
+                    </li>
+                    <li class="nav-item dropdown menu-item">
+                        {% include 'schemabar.html' %}
+                    </li>
+                    <li class="nav-item dropdown menu-item">
+                        {% include 'stacksbar.html' %}
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+            
+            <!-- Welcome Section -->
+            <div class="card shadow-lg border-0 glass-effect welcome-card mb-4">
+                <div class="card-body p-4">
+                    <div class="position-relative overflow-hidden welcome-section">
+                        <div class="welcome-header">
+                            <h2 class="display-4 mb-3 position-relative text-gradient-animated">
+                                <span class="position-relative fw-light">Welcome to </span>
+                                <span class="gradient-text fw-bold">ADqconfigu</span>
+                                <div class="spark-effect"></div>
+                            </h2>
+                            <h2 class="lead text-muted mb-4 position-relative fade-in">
+                                Your centralized platform for managing Airflow Spark configurations and monitoring jobs.
+                                <span class="highlight-text">Simplify your workflow today!</span>
+                            </h2>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <div class="d-flex align-items-center p-3 rounded-3 glass-effect hover-lift">
+                                    <div class="rounded-circle p-3 me-3 feature-icon" style="background: linear-gradient(135deg, rgba(147, 197, 253, 0.2), rgba(147, 197, 253, 0.4));">
+                                        <i class="fas fa-cogs" style="color: #6366f1;"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="mb-1" style="color: #4b5563;">Configuration</h5>
+                                        <p class="mb-0 text-muted small">Manage your Airflow Spark job settings</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <div class="d-flex align-items-center p-3 rounded-3 glass-effect hover-lift">
+                                    <div class="rounded-circle p-3 me-3 feature-icon" style="background: linear-gradient(135deg, rgba(134, 239, 172, 0.2), rgba(134, 239, 172, 0.4));">
+                                        <i class="fas fa-chart-line" style="color: #4ade80;"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="mb-1" style="color: #4b5563;">Monitoring</h5>
+                                        <p class="mb-0 text-muted small">Track job performance in real-time</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+        <div class="row g-4">
+            <!-- Left Content Column -->
+            <div class="col-lg-9">
+                <!-- Chart Section -->
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-white border-bottom-0 d-flex justify-content-between align-items-center py-3">
+                        <h5 class="mb-0">Job Distribution Overview</h5>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="updateChartType('bar')">
+                                <i class="fas fa-chart-bar me-1"></i> Bar
+                            </button>
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="updateChartType('line')">
+                                <i class="fas fa-chart-line me-1"></i> Line
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <div class="chart-container position-relative flex-grow-1">
+                            <canvas id="fileTypeChart"></canvas>
+                        </div>
+                        <div id="pagination-controls" class="d-flex justify-content-center gap-2 mt-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Configuration Summary -->
+            <div class="col-lg-3">
+                <div class="card shadow-lg border-0 glass-effect stats-summary-card h-100">
+                    <div class="card-header bg-transparent border-bottom-0 pt-4 pb-2">
+                        <h5 class="mb-0 text-gradient d-flex align-items-center">
+                            <i class="fas fa-chart-pie me-2"></i>
+                            Configuration Summary
+                        </h5>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <div class="flex-grow-1">
+                        <!-- Spark Jobs Stats -->
+                        <div class="stats-card d-flex align-items-center p-3 rounded-3 mb-3 glass-effect hover-lift" 
+                             style="background: linear-gradient(120deg, rgba(134, 239, 172, 0.1), rgba(134, 239, 172, 0.2));">
+                            <div class="rounded-circle p-3 me-3 feature-icon" 
+                                 style="background: linear-gradient(135deg, rgba(134, 239, 172, 0.3), rgba(134, 239, 172, 0.5));">
+                                <i class="fas fa-tasks" style="color: #4ade80;"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1" style="color: #4b5563;">Spark Jobs</h6>
+                                <span id="masterJobCount" class="h4 mb-0 fw-bold text-gradient-success">0</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Schema Stats -->
+                        <div class="stats-card d-flex align-items-center p-3 rounded-3 mb-3 glass-effect hover-lift"
+                             style="background: linear-gradient(120deg, rgba(147, 197, 253, 0.1), rgba(147, 197, 253, 0.2));">
+                            <div class="rounded-circle p-3 me-3 feature-icon"
+                                 style="background: linear-gradient(135deg, rgba(147, 197, 253, 0.3), rgba(147, 197, 253, 0.5));">
+                                <i class="fas fa-database" style="color: #6366f1;"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1" style="color: #4b5563;">Schemas</h6>
+                                <span id="schemacount" class="h4 mb-0 fw-bold text-gradient-primary">0</span>
+                            </div>
+                        </div>
+
+                        <!-- DQC Stats -->
+                        <div class="stats-card d-flex align-items-center p-3 rounded-3 glass-effect hover-lift mb-3"
+                             style="background: linear-gradient(120deg, rgba(196, 181, 253, 0.1), rgba(196, 181, 253, 0.2));">
+                            <div class="rounded-circle p-3 me-3 feature-icon"
+                                 style="background: linear-gradient(135deg, rgba(196, 181, 253, 0.3), rgba(196, 181, 253, 0.5));">
+                                <i class="fas fa-check-circle" style="color: #8b5cf6;"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1" style="color: #4b5563;">DQC Config</h6>
+                                <span id="dqcCount" class="h4 mb-0 fw-bold text-gradient-purple">0</span>
+                            </div>
+                        </div>
+
+                        <!-- SP Stats -->
+                        <div class="stats-card d-flex align-items-center p-3 rounded-3 glass-effect hover-lift"
+                             style="background: linear-gradient(120deg, rgba(249, 168, 212, 0.1), rgba(249, 168, 212, 0.2));">
+                            <div class="rounded-circle p-3 me-3 feature-icon"
+                                 style="background: linear-gradient(135deg, rgba(249, 168, 212, 0.3), rgba(249, 168, 212, 0.5));">
+                                <i class="fas fa-code" style="color: #daa7c0;"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1" style="color: #4b5563;">Stored Procedures</h6>
+                                <span id="spCount" class="h4 mb-0 fw-bold text-gradient-pink">0</span>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+    <!-- Modern Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentPage = 1;
+        let currentChartType = 'bar';
+        let fileTypeChart = null;
+
+        function updateChartType(type) {
+            currentChartType = type;
+            if (fileTypeChart) {
+                fileTypeChart.config.type = type;
+                fileTypeChart.update();
+            }
+        }
+
+        // Enhanced record counts fetching with animation
+        async function fetchRecordCounts() {
+            try {
+                const response = await fetch('/record-counts');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                
+                // Debug output
+                console.log('Record counts received:', data);
+                
+                // Ensure we have valid numbers before animating
+                const masterJobCount = parseInt(data.master_job_count) || 0;
+                const dqcCount = parseInt(data.dqc_count) || 0;
+                const schemaCount = parseInt(data.schema_count) || 0;
+                const spCount = parseInt(data.sp_count) || 0;
+
+                animateCounter('masterJobCount', masterJobCount);
+                animateCounter('dqcCount', dqcCount);
+                animateCounter('schemacount', schemaCount);
+                animateCounter('spCount', spCount);
+            } catch (error) {
+                console.error('Error fetching record counts:', error);
+                // Show error in UI
+                document.querySelectorAll('#masterJobCount, #dqcCount, #schemacount').forEach(el => {
+                    el.innerHTML = '<i class="fas fa-exclamation-circle text-danger"></i>';
+                });
+            }
+        }
+
+        // Counter animation function
+        function animateCounter(elementId, finalValue) {
+            const element = document.getElementById(elementId);
+            const duration = 1000;
+            const steps = 20;
+            const stepValue = finalValue / steps;
+            let currentValue = 0;
+            
+            const interval = setInterval(() => {
+                currentValue += stepValue;
+                if (currentValue >= finalValue) {
+                    element.textContent = finalValue;
+                    clearInterval(interval);
+                } else {
+                    element.textContent = Math.floor(currentValue);
+                }
+            }, duration / steps);
+        }
+
+        // Enhanced chart data fetching with loading state and error handling
+        async function fetchChartData(page = 1) {
+            const chartContainer = document.querySelector('.chart-container');
+            const canvas = document.getElementById('fileTypeChart');
+            
+            try {
+                // Show loading state
+                chartContainer.style.opacity = '0.5';
+                
+                // Add loading spinner if not exists
+                if (!document.getElementById('chart-loader')) {
+                    const loader = document.createElement('div');
+                    loader.id = 'chart-loader';
+                    loader.className = 'position-absolute top-50 start-50 translate-middle';
+                    loader.innerHTML = '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>';
+                    chartContainer.appendChild(loader);
+                }
+
+                const response = await fetch(`/chart-data?page=${page}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('Chart data received:', data); // Debug output
+
+                const ctx = canvas.getContext('2d');
+                
+                if (fileTypeChart) {
+                    fileTypeChart.destroy();
+                }
+
+                fileTypeChart = new Chart(ctx, {
+                        type: currentChartType,
+                        data: {
+                            labels: data.labels,
+                            datasets: [{
+                                label: 'Spark Job Distribution',
+                                data: data.master_job_data,
+                                backgroundColor: 'rgba(147, 197, 253, 0.7)',
+                                borderColor: 'rgb(147, 197, 253)',
+                                borderWidth: 1,
+                                stack: 'stack1'
+                            },
+                            {
+                                label: 'DQC Counts',
+                                data: data.dqc_data,
+                                backgroundColor: 'rgba(196, 181, 253, 0.7)',
+                                borderColor: 'rgb(196, 181, 253)',
+                                borderWidth: 1,
+                                stack: 'stack1'
+                            },
+                            {
+                                label: 'Active Jobs',
+                                data: data.flag_data,
+                                type: 'line',
+                                borderColor: 'rgb(134, 239, 172)',
+                                backgroundColor: 'rgba(134, 239, 172, 0.1)',
+                                borderWidth: 2,
+                                fill: true,
+                                tension: 0.4,
+                                pointBackgroundColor: 'rgb(134, 239, 172)',
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+                                order: 1 // This ensures the line appears on top of the stacked bars
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    padding: 20,
+                                    font: {
+                                        family: 'Inter',
+                                        size: 12,
+                                        weight: '500'
+                                    },
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                                titleColor: '#1e293b',
+                                bodyColor: '#1e293b',
+                                borderColor: '#e2e8f0',
+                                borderWidth: 1,
+                                padding: 12,
+                                boxPadding: 6,
+                                usePointStyle: true,
+                                bodyFont: {
+                                    family: 'Inter'
+                                },
+                                titleFont: {
+                                    family: 'Inter',
+                                    weight: '600'
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    font: {
+                                        family: 'Inter',
+                                        size: 12
+                                    },
+                                    color: '#64748b',
+                                    maxRotation: 45
+                                },
+                                stacked: true
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                },
+                                ticks: {
+                                    font: {
+                                        family: 'Inter',
+                                        size: 12
+                                    },
+                                    color: '#64748b'
+                                },
+                                stacked: true
+                            }
+                        }
+                    }
+                });
+
+                // Remove loading spinner if exists
+                const loader = document.getElementById('chart-loader');
+                if (loader) {
+                    loader.remove();
+                }
+
+                chartContainer.style.opacity = '1';
+                if (data.total_pages) {
+                    updatePaginationControls(data.total_pages, page);
+                }
+            } catch (error) {
+                console.error('Error fetching chart data:', error);
+                chartContainer.style.opacity = '1';
+                
+                // Remove loading spinner if exists
+                const loader = document.getElementById('chart-loader');
+                if (loader) {
+                    loader.remove();
+                }
+
+                // Show error message in chart container
+                chartContainer.innerHTML = `
+                    <div class="alert alert-danger m-3">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        Failed to load chart data. Please try again.
+                    </div>
+                `;
+            }
+    }
+
+    function updatePaginationControls(totalPages, currentPage) {
+        const paginationContainer = document.getElementById('pagination-controls');
+        paginationContainer.innerHTML = '';
+
+        if (totalPages <= 1) return;
+
+        const createPageButton = (text, page, isActive = false, isDisabled = false) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = `btn btn-sm ${isActive ? 'btn-primary' : 'btn-outline-primary'}`;
+            button.disabled = isDisabled;
+            button.textContent = text;
+            if (!isDisabled) {
+                button.addEventListener('click', () => fetchChartData(page));
+            }
+            return button;
+        };
+
+        // Previous button
+        const prevButton = createPageButton('←', currentPage - 1, false, currentPage === 1);
+        paginationContainer.appendChild(prevButton);
+
+        let startPage = Math.max(1, currentPage - 2);
+        let endPage = Math.min(totalPages, startPage + 4);
+
+        if (endPage - startPage < 4) {
+            startPage = Math.max(1, endPage - 4);
+        }
+
+        if (startPage > 1) {
+            paginationContainer.appendChild(createPageButton('1', 1));
+            if (startPage > 2) {
+                const ellipsis = document.createElement('span');
+                ellipsis.className = 'px-2 text-muted';
+                ellipsis.textContent = '...';
+                paginationContainer.appendChild(ellipsis);
+            }
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+            paginationContainer.appendChild(createPageButton(i, i, i === currentPage));
+        }
+
+        if (endPage < totalPages) {
+            if (endPage < totalPages - 1) {
+                const ellipsis = document.createElement('span');
+                ellipsis.className = 'px-2 text-muted';
+                ellipsis.textContent = '...';
+                paginationContainer.appendChild(ellipsis);
+            }
+            paginationContainer.appendChild(createPageButton(totalPages, totalPages));
+        }
+
+        // Next button
+        const nextButton = createPageButton('→', currentPage + 1, false, currentPage === totalPages);
+        paginationContainer.appendChild(nextButton);
+    }
+
+    // Initialize the dashboard with animations and error handling
+    document.addEventListener('DOMContentLoaded', async function() {
+        // Add fade-in animation to cards
+        document.querySelectorAll('.card').forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                card.style.transition = 'all 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+
+        // Initial data fetch with retry mechanism
+        async function initialFetch() {
+            let retries = 3;
+            while (retries > 0) {
+                try {
+                    await Promise.all([
+                        fetchRecordCounts(),
+                        fetchChartData()
+                    ]);
+                    break;
+                } catch (error) {
+                    console.error(`Fetch attempt failed, ${retries - 1} retries left:`, error);
+                    retries--;
+                    if (retries === 0) {
+                        // Show error message to user
+                        const errorDiv = document.createElement('div');
+                        errorDiv.className = 'alert alert-danger mx-4 mt-4';
+                        errorDiv.innerHTML = `
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            Failed to load dashboard data. Please <a href="javascript:location.reload()" class="alert-link">refresh the page</a> to try again.
+                        `;
+                        document.querySelector('.container-fluid').prepend(errorDiv);
+                    }
+                    await new Promise(resolve => setTimeout(resolve, 1000)); // Wait 1s before retry
+                }
+            }
+        }
+
+        initialFetch();
+        
+        // Refresh data every 30 seconds with error handling
+        const refreshInterval = setInterval(async () => {
+            try {
+                await Promise.all([
+                    fetchRecordCounts(),
+                    fetchChartData(currentPage)
+                ]);
+            } catch (error) {
+                console.error('Failed to refresh data:', error);
+                // Show toast notification for refresh failure
+                const toast = document.createElement('div');
+                toast.className = 'toast position-fixed bottom-0 end-0 m-4';
+                toast.setAttribute('role', 'alert');
+                toast.innerHTML = `
+                    <div class="toast-header bg-danger text-white">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <strong class="me-auto">Error</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body">
+                        Failed to refresh dashboard data.
+                    </div>
+                `;
+                document.body.appendChild(toast);
+                new bootstrap.Toast(toast).show();
+            }
+        }, 30000);
+    });
+</script>
+</body>
+</html>

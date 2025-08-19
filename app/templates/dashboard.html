@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spark Logs Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="%230d6efd" d="M323.5 51.25C302.8 70.5 284 90.75 267.4 111.1C240.1 73.62 206.2 35.5 168 0C69.75 91.12 0 210 0 281.6C0 408.9 100.2 512 224 512s224-103.1 224-230.4C448 228.4 396 118.5 323.5 51.25zM304.1 391.9C282.4 407 255.8 416 226.9 416c-72.13 0-130.9-47.73-130.9-125.2c0-38.63 24.24-72.64 72.74-130.8c7 8 98.88 125.4 98.88 125.4l58.63-66.88c4.125 6.75 7.867 13.52 11.24 19.9C364.9 290.6 353.4 357.4 304.1 391.9z"/></svg>' />
+    <!-- Add Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap Datepicker CSS for YYYYMM picker -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='styles.css') }}" rel="stylesheet">
+    <style>
+        /* Modern, polished design with custom CSS and gradients */
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #818cf8;
+            --background-color: #f8fafc;
+            --text-color: #334155;
+            --border-color: #e2e8f0;
+            --success-color: #4ade80;
+            --error-color: #f87171;
+            --warning-color: #fbbf24;
+            --soft-blue: #93c5fd;
+            --soft-orange: #fdba74;
+            --soft-green: #86efac;
+            --soft-purple: #c4b5fd;
+            
+            /* New gradient variables for a modern look */
+            --gradient-primary: linear-gradient(135deg, #6366f1 0%, #818cf8 100%);
+            --gradient-success: linear-gradient(135deg, #4ade80 0%, #34d399 100%);
+            --gradient-purple: linear-gradient(135deg, #8b5cf6 0%, #c4b5fd 100%);
+            --gradient-orange: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+            --gradient-blue: linear-gradient(135deg, #3b82f6 0%, #93c5fd 100%);
+            --gradient-pink: linear-gradient(135deg, #eeaaee 0%, #e9c8f3 100%);
+            --gradient-filter: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%); 
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Softer background color */
+        }
+
+        /* Card styles for a lifted, professional look */
+        .card {
+            border: none;
+            border-radius: 1.5rem; /* More rounded corners */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        /* --- Header Section with Spark Effect --- */
+        .welcome-header {
+            position: relative;
+            z-index: 1;
+        }
+
+        .gradient-text {
+            display: inline-block;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5rem; /* Larger, more impactful font size */
+            font-weight: 700;
+        }
+
+        /* Subtle spark effect animation */
+        @keyframes spark-float {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translate(5px, -5px) scale(1.1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.8;
+            }
+        }
+
+        .spark-effect {
+            position: absolute;
+            top: 50%;
+            left: -20px;
+            width: 15px;
+            height: 15px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            opacity: 0.8;
+            animation: spark-float 4s ease-in-out infinite;
+            filter: blur(5px);
+        }
+
+        /* --- Filter Form and Button --- */
+        .input-group {
+            border-radius: 0.75rem; 
+            overflow: hidden; 
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+            max-width: 170px; /* Made the input group wider */
+        }
+        
+        .input-group-text, .form-control {
+            border: none;
+            background-color: #ffffff;
+            padding: 0.7rem 1rem; /* Increased padding */
+            font-size: 1rem; /* Increased font size */
+            color: var(--text-color);
+        }
+
+        .btn-modern {
+            background: var(--gradient-filter);
+            color: white;
+            border: none;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            padding: 0.7rem 1.7rem; /* Increased padding */
+            box-shadow: 0 4px 10px rgba(124, 58, 237, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-modern:hover {
+            box-shadow: 0 6px 15px rgba(124, 58, 237, 0.45);
+            transform: translateY(-2px);
+        }
+
+        /* --- Table Styling --- */
+        .table {
+            border-collapse: separate;
+            border-spacing: 0 10px; /* Space between rows */
+        }
+
+        .table thead {
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .table th, .table td {
+            border: none;
+            padding: 1.25rem 1rem; /* More vertical padding */
+            font-size: 0.95rem;
+        }
+
+        .table-hover tbody tr {
+            background-color: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s ease;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #f8fafc;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Status indicators */
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Datepicker styles */
+        .datepicker-dropdown {
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            background-color: white;
+            padding: 1rem;
+        }
+
+        .datepicker table tr td.active,
+        .datepicker table tr td.active.disabled,
+        .datepicker table tr td.active.disabled:hover,
+        .datepicker table tr td.active:hover {
+            background-color: var(--primary-color) !important;
+            background-image: none !important;
+            color: white;
+            border-radius: 0.5rem;
+        }
+        
+        .datepicker table tr td span.active,
+        .datepicker table tr td span.active.disabled,
+        .datepicker table tr td span.active.disabled:hover,
+        .datepicker table tr td span.active:hover {
+            background-color: var(--primary-color) !important;
+            background-image: none !important;
+            color: white;
+            border-radius: 0.5rem;
+        }
+
+        .datepicker table tr td span {
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Modern Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+                <i class="fas fa-fire text-primary"></i>
+                <span class="font-weight-bold">ADqconfigu</span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown menu-item">
+                        {% include 'configbar.html' %}
+                    </li>
+                    <li class="nav-item dropdown menu-item">
+                        {% include 'schemabar.html' %}
+                    </li>
+                    <li class="nav-item dropdown menu-item">
+                        {% include 'stacksbar.html' %}
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="container-fluid px-4 py-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm fade-in">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <div class="position-relative overflow-hidden welcome-section">
+                                    <div class="welcome-header">
+                                        <h2 class="display-5 mb-1 position-relative text-gradient">
+                                            <span class="gradient-text">Spark Logs Monitoring</span>
+                                            <div class="spark-effect"></div>
+                                        </h2>
+                                        <p class="text-muted mb-0">Monitor and manage your Spark summary logs</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                             <!-- Enhanced Filter Form -->
+                            <form class="d-flex align-items-center" method="get" action="{{ url_for('spark') }}">
+                                <div class="datepicker-container me-2">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white">
+                                            <i class="fas fa-calendar-alt" style="color: var(--primary-color);"></i>
+                                        </span>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               placeholder="Select month" 
+                                               name="batchdate" 
+                                               value="{{ batchdate }}"
+                                               id="batchdate-input"
+                                               autocomplete="off">
+                                    </div>
+                                </div>
+                                 <button type="submit" class="btn btn-modern d-flex align-items-center gap-2 ms-2">
+                                    <i class="fas fa-filter"></i>
+                                    <span>Filter</span>
+                                </button>
+                            </form>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="sparkTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="sortable" data-sort="batchdate" style="width: 110px;">
+                                            <div class="d-flex align-items-center gap-2">
+                                                Batchdate
+                                                <i class="fas fa-sort text-muted"></i>
+                                            </div>
+                                        </th>
+                                        <th class="sortable" data-sort="batch">
+                                            <div class="d-flex align-items-center gap-2">
+                                                Batch
+                                                <i class="fas fa-sort text-muted"></i>
+                                            </div>
+                                        </th>
+                                        <th class="sortable" data-sort="jobname">
+                                            <div class="d-flex align-items-center gap-2">
+                                                Jobname
+                                                <i class="fas fa-sort text-muted"></i>
+                                            </div>
+                                        </th>
+                                        <th class="sortable" data-sort="startdate">
+                                            <div class="d-flex align-items-center gap-2">
+                                                Start Date
+                                                <i class="fas fa-sort text-muted"></i>
+                                            </div>
+                                        </th>
+                                        <th class="sortable" data-sort="enddate">
+                                            <div class="d-flex align-items-center gap-2">
+                                                End Date
+                                                <i class="fas fa-sort text-muted"></i>
+                                            </div>
+                                        </th>
+                                        <th>Error Message</th>
+                                        <th class="sortable" data-sort="status" style="width: 100px;">
+                                            <div class="d-flex align-items-center gap-2">
+                                                Status
+                                                <i class="fas fa-sort text-muted"></i>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for log in spark %}
+                                    <tr class="align-middle">
+                                        <td class="text-center fw-medium">{{ log.batchdate }}</td>
+                                        <td>{{ log.batch }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i class="fas fa-code-branch text-primary"></i>
+                                                {{ log.jobname }}
+                                            </div>
+                                        </td>
+                                        <td>{{ log.startdate }}</td>
+                                        <td>{{ log.enddate }}</td>
+                                        <td>
+                                            {% if log.error_message %}
+                                            <div class="text-truncate" style="max-width: 300px;" data-bs-toggle="tooltip" title="{{ log.error_message }}">
+                                                {{ log.error_message }}
+                                            </div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="status-indicator 
+                                                    {% if log.status == 'successful' %} bg-success 
+                                                    {% elif log.status == 'failed' %} bg-danger 
+                                                    {% else %} bg-secondary {% endif %}">
+                                                </span>
+                                                <span class="status-text">{{ log.status }}</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Required Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <!-- jQuery is required for Bootstrap Datepicker -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <!-- Bootstrap Datepicker JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize tooltips
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            });
+
+            // Initialize the datepicker
+            $('#batchdate-input').datepicker({
+                format: "yyyymm",
+                startView: "months", 
+                minViewMode: "months",
+                autoclose: true,
+                todayHighlight: true,
+                orientation: "bottom auto"
+            });
+
+            // Enhanced table sorting functionality
+            const table = document.getElementById('sparkTable');
+            const headers = table.querySelectorAll('th.sortable');
+            let currentSort = { column: null, direction: 1 };
+            
+            headers.forEach(header => {
+                header.addEventListener('click', () => {
+                    const column = header.dataset.sort;
+                    const rows = Array.from(table.querySelectorAll('tbody tr'));
+                    
+                    // If clicking the same column, reverse direction
+                    if (currentSort.column === column) {
+                        currentSort.direction *= -1;
+                    } else {
+                        currentSort.column = column;
+                        currentSort.direction = 1;
+                    }
+                    
+                    // Update sort indicators
+                    headers.forEach(h => {
+                        const icon = h.querySelector('i');
+                        icon.className = 'fas fa-sort ms-2 text-muted';
+                        h.classList.remove('sort-asc', 'sort-desc');
+                    });
+                    
+                    header.classList.add(currentSort.direction === 1 ? 'sort-asc' : 'sort-desc');
+                    const icon = header.querySelector('i');
+                    icon.className = currentSort.direction === 1 
+                        ? 'fas fa-sort-up ms-2 text-primary' 
+                        : 'fas fa-sort-down ms-2 text-primary';
+
+                    // Sort rows
+                    rows.sort((a, b) => {
+                        const aValue = a.querySelector(`td:nth-child(${Array.from(headers).indexOf(header) + 1}`).textContent.trim();
+                        const bValue = b.querySelector(`td:nth-child(${Array.from(headers).indexOf(header) + 1}`).textContent.trim();
+                        
+                        // Special handling for dates
+                        if (column === 'batchdate' || column === 'startdate' || column === 'enddate') {
+                            return currentSort.direction * (new Date(aValue) - new Date(bValue));
+                        }
+                        
+                        // Numeric sorting for durations
+                        if (column === 'duration') {
+                            const aNum = parseFloat(aValue) || 0;
+                            const bNum = parseFloat(bValue) || 0;
+                            return currentSort.direction * (aNum - bNum);
+                        }
+                        
+                        // Default string comparison
+                        return currentSort.direction * aValue.localeCompare(bValue);
+                    });
+
+                    // Re-append sorted rows
+                    const tbody = table.querySelector('tbody');
+                    tbody.innerHTML = '';
+                    rows.forEach(row => tbody.appendChild(row));
+                });
+            });
+
+            // Add animation to status badges
+            const statusBadges = document.querySelectorAll('.status-badge');
+            statusBadges.forEach(badge => {
+                if (badge.textContent.trim() === 'running') {
+                    badge.style.animation = 'pulse 2s infinite';
+                }
+            });
+        });
+
+        // Add pulse animation for running jobs
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0% { opacity: 0.8; }
+                50% { opacity: 1; }
+                100% { opacity: 0.8; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

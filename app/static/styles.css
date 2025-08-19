@@ -1,0 +1,2080 @@
+:root {
+    --primary-color: #6366f1;
+    --secondary-color: #818cf8;
+    --background-color: #f8fafc;
+    --text-color: #334155;
+    --border-color: #e2e8f0;
+    --success-color: #4ade80;
+    --error-color: #f87171;
+    --warning-color: #fbbf24;
+    --soft-blue: #93c5fd;
+    --soft-orange: #fdba74;
+    --soft-green: #86efac;
+    --soft-purple: #c4b5fd;
+    
+    /* New gradient variables */
+    --gradient-primary: linear-gradient(135deg, #6366f1 0%, #818cf8 100%);
+    --gradient-success: linear-gradient(135deg, #4ade80 0%, #34d399 100%);
+    --gradient-purple: linear-gradient(135deg, #8b5cf6 0%, #c4b5fd 100%);
+    --gradient-orange: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+    --gradient-blue: linear-gradient(135deg, #3b82f6 0%, #93c5fd 100%);
+    --gradient-pink: linear-gradient(135deg, #eeaaee 0%, #e9c8f3 100%);
+}
+
+/* Enhanced body background */
+body {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    min-height: 100vh;
+    position: relative;
+}
+
+/* Navigation styles */
+.navbar {
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    backdrop-filter: blur(10px);
+}
+
+.menu-item {
+    position: relative;
+    margin: 0 0.25rem;
+}
+
+.menu-item .nav-link {
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.menu-item .nav-link:hover {
+    background: rgba(99, 102, 241, 0.08);
+    color: var(--primary-color);
+}
+
+.menu-item .nav-link::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--gradient-primary);
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+}
+
+.menu-item .nav-link:hover::before {
+    width: 80%;
+}
+
+/* Active menu item */
+.menu-item.active .nav-link {
+    color: var(--primary-color);
+    background: rgba(99, 102, 241, 0.08);
+}
+
+.menu-item.active .nav-link::before {
+    width: 80%;
+}
+
+/* Dropdown menu */
+.dropdown-menu {
+    border: none;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    border-radius: 0.5rem;
+    padding: 0.5rem;
+    min-width: 200px;
+    animation: dropdownFadeIn 0.2s ease-out;
+}
+
+.dropdown-item {
+    border-radius: 0.375rem;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease;
+}
+
+.dropdown-item:hover {
+    background: rgba(99, 102, 241, 0.08);
+    color: var(--primary-color);
+    transform: translateX(5px);
+}
+
+@keyframes dropdownFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.05) 0%, transparent 50%);
+    z-index: -1;
+    animation: backgroundShimmer 15s ease-in-out infinite alternate;
+}
+
+@keyframes backgroundShimmer {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 100% 100%; }
+}
+
+/* Card hover effects */
+.card {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.95) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.4),
+        transparent
+    );
+    transform: skewX(-15deg);
+    transition: 0.6s;
+    opacity: 0;
+}
+
+.card:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 
+        0 12px 20px rgba(0, 0, 0, 0.1),
+        0 0 0 1px rgba(255, 255, 255, 0.3) inset !important;
+}
+
+.card:hover::after {
+    left: 100%;
+    opacity: 1;
+}
+
+/* Welcome section animations */
+.welcome-section {
+    position: relative;
+}
+
+.welcome-header {
+    animation: slideUp 0.8s ease-out forwards;
+}
+
+.gradient-text {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    position: relative;
+    display: inline-block;
+}
+
+.text-gradient-animated {
+    position: relative;
+}
+
+.text-gradient-animated::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: linear-gradient(45deg, 
+        rgba(99, 102, 241, 0.2),
+        rgba(139, 92, 246, 0.2),
+        rgba(99, 102, 241, 0.2)
+    );
+    z-index: -1;
+    filter: blur(20px);
+    animation: glowPulse 3s ease-in-out infinite;
+}
+
+.highlight-text {
+    background: linear-gradient(120deg, var(--soft-blue) 0%, var(--soft-purple) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 500;
+    animation: shimmer 2s infinite;
+}
+
+/* Configuration Summary Styles */
+.config-summary-card {
+    transition: all 0.3s ease-in-out;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.stats-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+@media (max-width: 1200px) {
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+}
+
+/* Stats card enhanced animations */
+.stats-card {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    border-radius: 1rem;
+}
+
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.3),
+        transparent
+    );
+    transition: 0.5s;
+}
+
+.stats-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.stats-card:hover::before {
+    left: 100%;
+    animation: shimmerEffect 1.5s infinite;
+}
+
+/* Animation Keyframes */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes glowPulse {
+    0%, 100% {
+        opacity: 0.5;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.8;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% center;
+    }
+    100% {
+        background-position: 200% center;
+    }
+}
+
+@keyframes shimmerEffect {
+    0% {
+        transform: skewX(-15deg) translateX(-100%);
+    }
+    100% {
+        transform: skewX(-15deg) translateX(200%);
+    }
+}
+
+/* Enhanced icons */
+.feature-icon {
+    transition: all 0.3s ease;
+}
+
+.feature-icon:hover {
+    transform: scale(1.1) rotate(5deg);
+}
+
+/* Glassmorphism effects */
+.glass-effect {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Fancy buttons */
+.btn-fancy {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+    border: none;
+    color: white;
+}
+
+.btn-fancy:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+}
+
+.btn-fancy::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+    );
+    transition: 0.5s;
+}
+
+.btn-fancy:hover::before {
+    left: 100%;
+}
+
+/* Enhanced chart container */
+.chart-container {
+    position: relative;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.chart-container:hover {
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.25);
+    transform: scale(1.01);
+}
+
+/* Text gradient effects */
+.text-gradient {
+    background: linear-gradient(120deg, #6366f1, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+}
+
+.text-gradient-success {
+    background: linear-gradient(120deg, #4ade80, #86efac);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+}
+
+.text-gradient-primary {
+    background: linear-gradient(120deg, #6366f1, #93c5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+}
+
+.text-gradient-purple {
+    background: linear-gradient(120deg, #8b5cf6, #c4b5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+}
+
+.text-gradient-pink {
+    background: linear-gradient(120deg, #eeaaee, #daa7c0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+}
+/* Hover lift effect */
+.hover-lift {
+    transition: all 0.3s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Animated background gradient */
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.bg-gradient-animate {
+    background: linear-gradient(-45deg, #f8fafc, #e2e8f0, #f1f5f9, #e2e8f0);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+}
+
+/* Enhanced glassmorphism */
+.glass-effect {
+    background: rgba(255, 255, 255, 0.7) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15) !important;
+}
+
+.glass-effect:hover {
+    background: rgba(255, 255, 255, 0.8) !important;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.25) !important;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+/* Responsive container styles */
+.container-fluid {
+    max-width: 100%;
+    margin: 0;
+    padding: 1rem;
+}
+
+/* Ensure chart container fills available space */
+.chart-container {
+    width: 100%;
+    min-height: 400px;
+    height: calc(100vh - 450px);
+    position: relative;
+}
+
+/* Make cards more responsive */
+.card {
+    height: 100%;
+    transition: all 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Ensure proper spacing in card bodies */
+.card-body {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Responsive text sizes */
+@media (max-width: 768px) {
+    h1.h3 {
+        font-size: 1.5rem;
+    }
+    .lead {
+        font-size: 1rem;
+    }
+}
+
+/* Ensure chart controls are properly spaced */
+#pagination-controls {
+    margin-top: auto;
+    padding-top: 1rem;
+}
+
+.header {
+    background-color: white;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    padding: 1rem 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chart-wrapper {
+    background: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    padding: 1.5rem;
+    margin: 1rem;
+    transition: transform 0.2s ease;
+}
+
+.chart-wrapper:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.chart-container {
+    position: relative;
+    height: 50vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#pagination-controls {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.pagination-btn {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.375rem;
+    background: white;
+    color: var(--text-color);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.pagination-btn:hover {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.order-by-icon i {
+    font-size: 0.75rem;
+    transition: transform 0.2s ease;
+}
+
+.order-by-icon i:hover {
+    transform: scale(1.2);
+}
+
+/* Ensure table cells wrap text and enable scrolling for overflow */
+table td:not(:first-child), table th:not(:first-child) {
+    word-wrap: break-word;
+    word-break: break-word;
+    white-space: nowrap; /* Prevent wrapping */
+    overflow: hidden; /* Hide overflowing content */
+    text-overflow: ellipsis; /* Add ellipsis for overflowed text */
+    max-width: 200px; /* Set a maximum width for the cells */
+}
+
+table td:not(:first-child):hover {
+    overflow: auto; /* Enable scrolling on hover */
+    white-space: normal; /* Allow wrapping when scrolling */
+}
+
+.alert {
+    max-width: 100%; /* Ensure the alert box does not exceed the container width */
+    word-wrap: break-word; /* Break long words to wrap within the container */
+    word-break: break-word; /* Ensure proper word breaking */
+    white-space: normal; /* Allow text to wrap normally */
+}
+
+/* General Styles */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+h2 {
+    text-align: center;
+    margin-top: 20px;
+}
+
+/* Table Styles */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: left;
+}
+
+th {
+    background-color: #f8f9fa;
+}
+
+/* Input Styles */
+input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    box-sizing: border-box;
+    margin-bottom: 5px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+}
+
+/* Form Styles */
+.add-form {
+    margin-top: 30px;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+}
+
+.add-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.add-form button {
+    margin-top: 15px;
+}
+
+/* Error Message */
+.error {
+    color: red;
+    margin-top: 10px;
+}
+
+/* Back Button */
+.back-home-btn {
+    margin-bottom: 20px;
+}
+
+/* Pagination Styles */
+.pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.pagination a, .pagination span {
+    padding: 8px 12px;
+    margin: 0 5px;
+    border: 1px solid #ccc;
+    text-decoration: none;
+    color: black;
+    border-radius: 4px;
+}
+
+.pagination a:hover {
+    background-color: #f0f0f0;
+}
+
+.pagination .current {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.pagination .disabled {
+    color: #777;
+    border-color: #ddd;
+    pointer-events: none;
+}
+
+/* Update Form Row */
+.update-form-row {
+    background-color: #e9ecef;
+}
+
+.update-button {
+    margin-top: 10px;
+}
+
+/* Custom Navbar Styles */
+.navbar {
+    background-color: #f8f9fa; /* Light background */
+}
+
+.navbar-brand:hover {
+    color: #0056b3; /* Darker blue on hover */
+}
+
+.navbar-nav .nav-link {
+    color: #495057; /* Dark gray for links */
+}
+
+.navbar-nav .nav-link:hover {
+    color: #007bff; /* Blue on hover */
+}
+
+.container {
+    margin-top: 20px;
+}
+
+.row {
+    display: flex;
+    align-items: flex-start; /* Align items to the top */
+}
+
+.col-md-4 {
+    max-height: 500px;
+    overflow-y: auto; /* Add scroll if the list is long */
+}
+
+.col-md-8 {
+    padding-left: 20px;
+}
+
+.full-height {
+    display: flex;
+    flex-direction: column;
+    height: 100vh; /* Full viewport height */
+}
+
+.list-container {
+    flex: 1; /* Take up remaining space */
+    overflow-y: auto; /* Allow scrolling only within the list */
+    margin-bottom: 1rem; /* Add spacing between the list and pagination */
+}
+
+.pagination-container {
+    flex-shrink: 0; /* Ensure pagination stays visible */
+}
+
+.table-responsive {
+    overflow-x: auto; /* Allow horizontal scrolling for wide tables */
+}
+
+ /* --- Table Styling --- */
+        .table {
+            border-collapse: separate;
+            border-spacing: 0 10px; /* Space between rows */
+        }
+
+        .table thead {
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .table th, .table td {
+            border: none;
+            padding: 1.25rem 1rem; /* More vertical padding */
+            font-size: 0.95rem;
+        }
+
+        .table-hover tbody tr {
+            background-color: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s ease;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #f8fafc;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+ /* Override existing CSS and force horizontal scroll */
+/* Ensure table-scroll-container doesn't clip the dropdown */
+.table-scroll-container {
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    position: relative !important; /* Ensure proper stacking context */
+    z-index: 1 !important; /* Low z-index to avoid overlapping dropdown */
+}
+
+.table-scroll-container table {
+    min-width: 1900px !important;
+    width: auto !important;
+    table-layout: auto !important;
+}
+
+.table-scroll-container th,
+.table-scroll-container td {
+    min-width: 180px !important;
+    max-width: 220px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    position: relative !important;
+    vertical-align: middle !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Enhanced hover effect with modern styling */
+.table-scroll-container td:not(:first-child):hover {
+    white-space: normal !important;
+    word-wrap: break-word !important;
+    overflow: visible !important;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(139, 92, 246, 0.05) 100%) !important;
+    box-shadow: 
+        0 8px 25px rgba(99, 102, 241, 0.15),
+        0 3px 10px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+    z-index: 20 !important;
+    border-radius: 12px !important;
+    padding: 12px 16px !important;
+    min-height: auto !important;
+    max-width: 320px !important;
+    transform: translateY(-2px) scale(1.02) !important;
+    border: 1px solid rgba(99, 102, 241, 0.2) !important;
+}
+
+/* Stylish tooltip-like effect */
+.table-scroll-container td:not(:first-child):hover div {
+    background: linear-gradient(135deg, #ffffff 0%, rgba(248, 250, 252, 0.95) 100%) !important;
+    border: 1px solid rgba(99, 102, 241, 0.15) !important;
+    border-radius: 10px !important;
+    padding: 12px 15px !important;
+    box-shadow: 
+        0 10px 30px rgba(0, 0, 0, 0.12),
+        0 4px 15px rgba(99, 102, 241, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+    position: relative !important;
+    z-index: 21 !important;
+    backdrop-filter: blur(10px) !important;
+    font-weight: 500 !important;
+    color: #334155 !important;
+    line-height: 1.5 !important;
+}
+
+/* Add a subtle glow effect */
+.table-scroll-container td:not(:first-child):hover div::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.1));
+    border-radius: 12px;
+    z-index: -1;
+    filter: blur(8px);
+    opacity: 0.7;
+}
+
+/* Smooth animation on hover out */
+.table-scroll-container td:not(:first-child) {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Add a subtle pulse animation */
+.table-scroll-container td:not(:first-child):hover {
+    animation: gentlePulse 2s ease-in-out infinite !important;
+}
+
+@keyframes gentlePulse {
+    0%, 100% { 
+        box-shadow: 
+            0 8px 25px rgba(99, 102, 241, 0.15),
+            0 3px 10px rgba(0, 0, 0, 0.1),
+            inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+    50% { 
+        box-shadow: 
+            0 12px 35px rgba(99, 102, 241, 0.2),
+            0 5px 15px rgba(0, 0, 0, 0.15),
+            inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+}
+
+/* Add a shimmer effect */
+.table-scroll-container td:not(:first-child):hover div::after {
+    content: '';
+    position: absolute;
+    top: 0;:root {
+    --primary-color: #6366f1;
+    --secondary-color: #818cf8;
+    --background-color: #f8fafc;
+    --text-color: #334155;
+    --border-color: #e2e8f0;
+    --success-color: #4ade80;
+    --error-color: #f87171;
+    --warning-color: #fbbf24;
+    --soft-blue: #93c5fd;
+    --soft-orange: #fdba74;
+    --soft-green: #86efac;
+    --soft-purple: #c4b5fd;
+    
+    /* New gradient variables */
+    --gradient-primary: linear-gradient(135deg, #6366f1 0%, #818cf8 100%);
+    --gradient-success: linear-gradient(135deg, #4ade80 0%, #34d399 100%);
+    --gradient-purple: linear-gradient(135deg, #8b5cf6 0%, #c4b5fd 100%);
+    --gradient-orange: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+    --gradient-blue: linear-gradient(135deg, #3b82f6 0%, #93c5fd 100%);
+    --gradient-pink: linear-gradient(135deg, #eeaaee 0%, #e9c8f3 100%);
+}
+
+/* Enhanced body background */
+body {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    min-height: 100vh;
+    position: relative;
+}
+
+/* Navigation styles */
+.navbar {
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    backdrop-filter: blur(10px);
+}
+
+.menu-item {
+    position: relative;
+    margin: 0 0.25rem;
+}
+
+.menu-item .nav-link {
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.menu-item .nav-link:hover {
+    background: rgba(99, 102, 241, 0.08);
+    color: var(--primary-color);
+}
+
+.menu-item .nav-link::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--gradient-primary);
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+}
+
+.menu-item .nav-link:hover::before {
+    width: 80%;
+}
+
+/* Active menu item */
+.menu-item.active .nav-link {
+    color: var(--primary-color);
+    background: rgba(99, 102, 241, 0.08);
+}
+
+.menu-item.active .nav-link::before {
+    width: 80%;
+}
+
+/* Dropdown menu */
+.dropdown-menu {
+    border: none;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    border-radius: 0.5rem;
+    padding: 0.5rem;
+    min-width: 200px;
+    animation: dropdownFadeIn 0.2s ease-out;
+}
+
+.dropdown-item {
+    border-radius: 0.375rem;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease;
+}
+
+.dropdown-item:hover {
+    background: rgba(99, 102, 241, 0.08);
+    color: var(--primary-color);
+    transform: translateX(5px);
+}
+
+@keyframes dropdownFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.05) 0%, transparent 50%);
+    z-index: -1;
+    animation: backgroundShimmer 15s ease-in-out infinite alternate;
+}
+
+@keyframes backgroundShimmer {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 100% 100%; }
+}
+
+/* Card hover effects */
+.card {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.95) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.4),
+        transparent
+    );
+    transform: skewX(-15deg);
+    transition: 0.6s;
+    opacity: 0;
+}
+
+.card:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 
+        0 12px 20px rgba(0, 0, 0, 0.1),
+        0 0 0 1px rgba(255, 255, 255, 0.3) inset !important;
+}
+
+.card:hover::after {
+    left: 100%;
+    opacity: 1;
+}
+
+/* Welcome section animations */
+.welcome-section {
+    position: relative;
+}
+
+.welcome-header {
+    animation: slideUp 0.8s ease-out forwards;
+}
+
+.gradient-text {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    position: relative;
+    display: inline-block;
+}
+
+.text-gradient-animated {
+    position: relative;
+}
+
+.text-gradient-animated::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: linear-gradient(45deg, 
+        rgba(99, 102, 241, 0.2),
+        rgba(139, 92, 246, 0.2),
+        rgba(99, 102, 241, 0.2)
+    );
+    z-index: -1;
+    filter: blur(20px);
+    animation: glowPulse 3s ease-in-out infinite;
+}
+
+.highlight-text {
+    background: linear-gradient(120deg, var(--soft-blue) 0%, var(--soft-purple) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 500;
+    animation: shimmer 2s infinite;
+}
+
+/* Configuration Summary Styles */
+.config-summary-card {
+    transition: all 0.3s ease-in-out;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.stats-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+@media (max-width: 1200px) {
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+}
+
+/* Stats card enhanced animations */
+.stats-card {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    border-radius: 1rem;
+}
+
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.3),
+        transparent
+    );
+    transition: 0.5s;
+}
+
+.stats-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.stats-card:hover::before {
+    left: 100%;
+    animation: shimmerEffect 1.5s infinite;
+}
+
+/* Animation Keyframes */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes glowPulse {
+    0%, 100% {
+        opacity: 0.5;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.8;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% center;
+    }
+    100% {
+        background-position: 200% center;
+    }
+}
+
+@keyframes shimmerEffect {
+    0% {
+        transform: skewX(-15deg) translateX(-100%);
+    }
+    100% {
+        transform: skewX(-15deg) translateX(200%);
+    }
+}
+
+/* Enhanced icons */
+.feature-icon {
+    transition: all 0.3s ease;
+}
+
+.feature-icon:hover {
+    transform: scale(1.1) rotate(5deg);
+}
+
+/* Glassmorphism effects */
+.glass-effect {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Fancy buttons */
+.btn-fancy {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+    border: none;
+    color: white;
+}
+
+.btn-fancy:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+}
+
+.btn-fancy::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+    );
+    transition: 0.5s;
+}
+
+.btn-fancy:hover::before {
+    left: 100%;
+}
+
+/* Enhanced chart container */
+.chart-container {
+    position: relative;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.chart-container:hover {
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.25);
+    transform: scale(1.01);
+}
+
+/* Text gradient effects */
+.text-gradient {
+    background: linear-gradient(120deg, #6366f1, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+}
+
+.text-gradient-success {
+    background: linear-gradient(120deg, #4ade80, #86efac);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+}
+
+.text-gradient-primary {
+    background: linear-gradient(120deg, #6366f1, #93c5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+}
+
+.text-gradient-purple {
+    background: linear-gradient(120deg, #8b5cf6, #c4b5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+}
+
+.text-gradient-pink {
+    background: linear-gradient(120deg, #eeaaee, #daa7c0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+}
+/* Hover lift effect */
+.hover-lift {
+    transition: all 0.3s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Animated background gradient */
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.bg-gradient-animate {
+    background: linear-gradient(-45deg, #f8fafc, #e2e8f0, #f1f5f9, #e2e8f0);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+}
+
+/* Enhanced glassmorphism */
+.glass-effect {
+    background: rgba(255, 255, 255, 0.7) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15) !important;
+}
+
+.glass-effect:hover {
+    background: rgba(255, 255, 255, 0.8) !important;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.25) !important;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+/* Responsive container styles */
+.container-fluid {
+    max-width: 100%;
+    margin: 0;
+    padding: 1rem;
+}
+
+/* Ensure chart container fills available space */
+.chart-container {
+    width: 100%;
+    min-height: 400px;
+    height: calc(100vh - 450px);
+    position: relative;
+}
+
+/* Make cards more responsive */
+.card {
+    height: 100%;
+    transition: all 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Ensure proper spacing in card bodies */
+.card-body {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Responsive text sizes */
+@media (max-width: 768px) {
+    h1.h3 {
+        font-size: 1.5rem;
+    }
+    .lead {
+        font-size: 1rem;
+    }
+}
+
+/* Ensure chart controls are properly spaced */
+#pagination-controls {
+    margin-top: auto;
+    padding-top: 1rem;
+}
+
+.header {
+    background-color: white;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    padding: 1rem 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chart-wrapper {
+    background: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    padding: 1.5rem;
+    margin: 1rem;
+    transition: transform 0.2s ease;
+}
+
+.chart-wrapper:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.chart-container {
+    position: relative;
+    height: 50vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#pagination-controls {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.pagination-btn {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.375rem;
+    background: white;
+    color: var(--text-color);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.pagination-btn:hover {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.order-by-icon i {
+    font-size: 0.75rem;
+    transition: transform 0.2s ease;
+}
+
+.order-by-icon i:hover {
+    transform: scale(1.2);
+}
+
+/* Ensure table cells wrap text and enable scrolling for overflow */
+table td:not(:first-child), table th:not(:first-child) {
+    word-wrap: break-word;
+    word-break: break-word;
+    white-space: nowrap; /* Prevent wrapping */
+    overflow: hidden; /* Hide overflowing content */
+    text-overflow: ellipsis; /* Add ellipsis for overflowed text */
+    max-width: 200px; /* Set a maximum width for the cells */
+}
+
+table td:not(:first-child):hover {
+    overflow: auto; /* Enable scrolling on hover */
+    white-space: normal; /* Allow wrapping when scrolling */
+}
+
+.alert {
+    max-width: 100%; /* Ensure the alert box does not exceed the container width */
+    word-wrap: break-word; /* Break long words to wrap within the container */
+    word-break: break-word; /* Ensure proper word breaking */
+    white-space: normal; /* Allow text to wrap normally */
+}
+
+/* General Styles */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+h2 {
+    text-align: center;
+    margin-top: 20px;
+}
+
+/* Table Styles */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: left;
+}
+
+th {
+    background-color: #f8f9fa;
+}
+
+/* Input Styles */
+input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    box-sizing: border-box;
+    margin-bottom: 5px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+}
+
+/* Form Styles */
+.add-form {
+    margin-top: 30px;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+}
+
+.add-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.add-form button {
+    margin-top: 15px;
+}
+
+/* Error Message */
+.error {
+    color: red;
+    margin-top: 10px;
+}
+
+/* Back Button */
+.back-home-btn {
+    margin-bottom: 20px;
+}
+
+/* Pagination Styles */
+.pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.pagination a, .pagination span {
+    padding: 8px 12px;
+    margin: 0 5px;
+    border: 1px solid #ccc;
+    text-decoration: none;
+    color: black;
+    border-radius: 4px;
+}
+
+.pagination a:hover {
+    background-color: #f0f0f0;
+}
+
+.pagination .current {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.pagination .disabled {
+    color: #777;
+    border-color: #ddd;
+    pointer-events: none;
+}
+
+/* Update Form Row */
+.update-form-row {
+    background-color: #e9ecef;
+}
+
+.update-button {
+    margin-top: 10px;
+}
+
+/* Custom Navbar Styles */
+.navbar {
+    background-color: #f8f9fa; /* Light background */
+}
+
+.navbar-brand:hover {
+    color: #0056b3; /* Darker blue on hover */
+}
+
+.navbar-nav .nav-link {
+    color: #495057; /* Dark gray for links */
+}
+
+.navbar-nav .nav-link:hover {
+    color: #007bff; /* Blue on hover */
+}
+
+.container {
+    margin-top: 20px;
+}
+
+.row {
+    display: flex;
+    align-items: flex-start; /* Align items to the top */
+}
+
+.col-md-4 {
+    max-height: 500px;
+    overflow-y: auto; /* Add scroll if the list is long */
+}
+
+.col-md-8 {
+    padding-left: 20px;
+}
+
+.full-height {
+    display: flex;
+    flex-direction: column;
+    height: 100vh; /* Full viewport height */
+}
+
+.list-container {
+    flex: 1; /* Take up remaining space */
+    overflow-y: auto; /* Allow scrolling only within the list */
+    margin-bottom: 1rem; /* Add spacing between the list and pagination */
+}
+
+.pagination-container {
+    flex-shrink: 0; /* Ensure pagination stays visible */
+}
+
+.table-responsive {
+    overflow-x: auto; /* Allow horizontal scrolling for wide tables */
+}
+
+/* Ensure consistent height for input group */
+.input-group {
+    display: flex;
+    align-items: center; /* Vertically center all elements */
+    height: 38px; /* Fixed height for consistency */
+    width: 100%; /* Ensure it takes full available width */
+}
+
+/* Style the input group text (icon container) */
+.input-group-text {
+    display: flex;
+    align-items: center; /* Center icon vertically */
+    justify-content: center; /* Center icon horizontally */
+    border: 1px solid var(--border-color);
+    border-right: none;
+    background: transparent;
+    padding: 0.5rem 0.75rem; /* Consistent padding */
+    border-radius: 0.375rem 0 0 0.375rem;
+    height: 100%; /* Match the input group height */
+    margin: 0; /* Remove any default margins */
+}
+
+/* Style the search icon */
+.search-icon {
+    font-size: 1rem; /* Match text size */
+    line-height: 1; /* Remove extra line spacing */
+    margin: 0; /* Remove any default margins */
+    padding: 0; /* Remove any default padding */
+}
+
+/* Style the input field */
+.filter-input {
+    flex: 1; /* Allow input to take remaining space */
+    border: 1px solid var(--border-color);
+    border-left: none; /* Remove left border to align with icon container */
+    border-radius: 0 0.375rem 0.375rem 0;
+    padding: 0.5rem 0.75rem; /* Match padding with input-group-text */
+    height: 100%; /* Match the input group height */
+    font-size: 1rem; /* Consistent text size */
+    line-height: 1.5; /* Ensure text aligns vertically */
+    box-sizing: border-box; /* Include padding and border in height */
+    margin: 0; /* Remove any default margins */
+}
+
+/* Ensure focus states don't disrupt alignment */
+.filter-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+    height: 100%; /* Maintain height on focus */
+    outline: none; /* Remove default outline if needed */
+}
+
+/* Adjust on hover or focus */
+.search-group:hover .input-group-text,
+.filter-input:focus + .input-group-text {
+    border-color: var(--primary-color);
+}
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(99, 102, 241, 0.1),
+        transparent
+    );
+    animation: shimmer 2s infinite;
+    border-radius: 10px;
+}
+
+@keyframes shimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+.table-scroll-container th:first-child,
+.table-scroll-container td:first-child {
+    min-width: 140px !important;
+    max-width: 180px !important;
+    white-space: nowrap !important;
+}
+
+/* Custom scrollbar */
+.table-scroll-container::-webkit-scrollbar {
+    height: 12px;
+}
+
+.table-scroll-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 6px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #6366f1, #818cf8);
+    border-radius: 6px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+}
+
+/* Adjust the input and icon alignment to ensure a consistent height and vertical centering */
+.search-input-container {
+    position: relative; /* Set container for absolute positioning */
+    display: flex;
+    align-items: center;
+}
+
+.search-input-container .search-icon {
+    position: absolute;
+    left: 1rem; /* Adjust the icon position from the left */
+    color: #6b7280; /* A neutral gray color for the icon */
+    z-index: 1; /* Ensure icon is above the input */
+}
+
+.search-input-container .filter-input {
+    /* Add padding to the left to make space for the icon */
+    padding-left: 2.5rem;
+    width: 100%;
+    /* Keep other original styles from your stylesheet if needed */
+}
+
+/* Remove or override any conflicting Bootstrap styles if necessary */
+.search-group .input-group-text,
+.search-group .form-control {
+    /* You can remove or modify these if they cause conflicts */
+    height: auto;
+    padding: initial;
+}
+
+   /*
+* This section contains the CSS for the collapsible effect,
+* blending with your existing styles.
+*/
+
+/* Your existing CSS variables and styles can go here if needed */
+:root {
+--primary-color: #6366f1;
+--secondary-color: #818cf8;
+--background-color: #f8fafc;
+--text-color: #334155;
+--border-color: #e2e8f0;
+}
+
+/* Styles for the collapsible container and its button */
+.collapsible-container {
+background-color: #ffffff;
+border: 1px solid var(--border-color);
+border-radius: 8px;
+margin-bottom: 2rem;
+box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.collapsible-button {
+background-color: transparent;
+border: none;
+width: 100%;
+text-align: left;
+padding: 1rem 1.5rem;
+font-size: 1.25rem;
+font-weight: 600;
+color: var(--text-color);
+cursor: pointer;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+
+.collapse-icon {
+transition: transform 0.3s ease-in-out;
+}
+
+.collapsible-button.active .collapse-icon {
+transform: rotate(-180deg);
+}
+
+/* The core of the collapsible animation */
+.collapsible-content {
+max-height: 0;
+overflow: hidden;
+transition: max-height 0.5s ease-in-out;
+}
+
+.collapsible-content.show {
+max-height: 1000px; /* Large value to accommodate content */
+}
+
+/* You can also add styles for the card to match your design */
+.card {
+border: 0 !important;
+}
+
+.glass-effect {
+backdrop-filter: blur(10px);
+background-color: rgba(255, 255, 255, 0.75);
+border-radius: 15px;
+box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.text-gradient {
+background: linear-gradient(to right, #6366f1, #818cf8);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+}
+
+.modal-header, .modal-footer {
+        border: none;
+    }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+.navbar {
+    background-color: white !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    padding: 1rem;
+}
+
+.content-card {
+    background-color: white;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.search-upload-container {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 768px) {
+    .search-upload-container {
+        flex-direction: column;
+    }
+}
+
+.search-box {
+    flex: 1;
+    position: relative;
+}
+
+.search-input {
+    padding-left: 2.5rem !important;
+    border-radius: 0.75rem !important;
+    border: 1px solid var(--border-color);
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+}
+
+.search-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+}
+
+.upload-container {
+    background-color: white;
+    border: 2px dashed var(--border-color);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.2s ease;
+}
+
+.upload-container:hover {
+    border-color: var(--primary-color);
+}
+
+.btn-upload {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-upload:hover {
+    background-color: var(--secondary-color);
+    transform: translateY(-1px);
+}
+
+.table-container {
+    background-color: white;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background-color: var(--background-color);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    padding: 1rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.table tbody td {
+    padding: 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.table tbody tr:hover {
+    background-color: var(--background-color);
+}
+
+.btn-action {
+    padding: 0.5rem;
+    border-radius: 0.375rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    color: var(--text-color);
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+}
+
+.btn-action:hover {
+    background-color: var(--background-color);
+    transform: translateY(-1px);
+}
+
+.btn-view {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-view:hover {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.btn-delete {
+    color: var(--error-color);
+    border-color: var(--error-color);
+}
+
+.btn-delete:hover {
+    background-color: var(--error-color);
+    color: white;
+}
+
+.pagination {
+    gap: 0.25rem;
+}
+
+.page-link {
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    color: var(--text-color);
+    background-color: white;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.page-link:hover {
+    background-color: var(--primary-color);
+    color: white;
+    transform: translateY(-1px);
+}
+
+.page-item.active .page-link {
+    background-color: var(--primary-color);
+    color: white;
+}

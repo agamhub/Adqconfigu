@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Quality</title>
+    <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="%230d6efd" d="M323.5 51.25C302.8 70.5 284 90.75 267.4 111.1C240.1 73.62 206.2 35.5 168 0C69.75 91.12 0 210 0 281.6C0 408.9 100.2 512 224 512s224-103.1 224-230.4C448 228.4 396 118.5 323.5 51.25zM304.1 391.9C282.4 407 255.8 416 226.9 416c-72.13 0-130.9-47.73-130.9-125.2c0-38.63 24.24-72.64 72.74-130.8c7 8 98.88 125.4 98.88 125.4l58.63-66.88c4.125 6.75 7.867 13.52 11.24 19.9C364.9 290.6 353.4 357.4 304.1 391.9z"/></svg>' />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="bg-light">
+    {% set header_keys = headers | map('lower') | map('replace', ' ', '_') | list %}
+    {% set header_ids = [] %}
+    {% for header in headers %}
+        {% set _ = header_ids.append('update_' ~ header|replace(' ', '_')) %}
+    {% endfor %}
+    <!-- Modern Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+                <i class="fas fa-fire text-primary"></i>
+                <span class="font-weight-bold">ADqconfigu</span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown menu-item">
+                        {% include 'configbar.html' %}
+                    </li>
+                    <li class="nav-item dropdown menu-item">
+                        {% include 'schemabar.html' %}
+                    </li>
+                    <li class="nav-item dropdown menu-item">
+                        {% include 'stacksbar.html' %}
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <!-- Welcome Section -->
+    <div class="card shadow-lg border-0 glass-effect welcome-card mb-4">
+            <div class="card-body p-4">
+                <div class="position-relative overflow-hidden welcome-section">
+                    <div class="welcome-header">
+                        <h2 class="display-4 mb-3 position-relative text-gradient-animated">
+                            <span class="gradient-text fw-bold">Data Quality Management</span>
+                            <div class="spark-effect"></div>
+                        </h2>
+                        <h2 class="lead text-muted mb-4 position-relative fade-in">
+                            Manage and configure your Data Quality settings efficiently.
+                            <span class="highlight-text">Streamline your configurations!</span>
+                        </h2>
+                        <!-- <div class="d-flex gap-3">
+                            <a href="{{ url_for('bulk_update') }}" class="btn btn-primary btn-lg d-flex align-items-center gap-2 hover-lift">
+                                <i class="fas fa-upload"></i>
+                                <span>Bulk Update</span>
+                            </a>
+                        </div> -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if error_message %}
+        <div class="alert alert-danger d-flex align-items-center gap-2 fade show">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>{{ error_message }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Table Section -->
+        <div class="card shadow-lg border-0 glass-effect">
+            <div class="card-body p-0">
+                <div class="table-scroll-container">
+                    <table class="table table-hover mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th style="width: 120px;" class="border-bottom px-4 py-3">
+                                    <div class="text-muted small text-uppercase">Actions</div>
+                                </th>
+                                {% for header in headers %}
+                                <th class="border-bottom px-4 py-3" style="{% if header in [SCRIPTS] %} width: 550px; {% endif %}">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="text-muted small text-uppercase">{{ header }}</span>
+                                    <button class="btn btn-link btn-sm p-0 filter-icon" data-column="{{ loop.index0 }}">
+                                        <i class="fas fa-filter text-muted"></i>
+                                    </button>
+                                    <a href="{{ url_for('display_dqc',
+                                        sort_by=header,
+                                        sort_order='asc' if request.args.get('sort_by') == header and request.args.get('sort_order') == 'desc' else 'desc',
+                                        column=request.args.get('column'),
+                                        filter=request.args.get('filter'),
+                                        page=1) }}" class="btn btn-link btn-sm p-0 text-decoration-none">
+                                        {% if request.args.get('sort_by') == header %}
+                                            {% if request.args.get('sort_order') == 'asc' %}
+                                                <i class="fas fa-sort-up text-primary"></i>
+                                            {% else %}
+                                                <i class="fas fa-sort-down text-primary"></i>
+                                            {% endif %}
+                                        {% else %}
+                                            <i class="fas fa-sort text-muted"></i>
+                                        {% endif %}
+                                    </a>
+                                </div>
+                            <!-- Filter Dropdown -->
+                            <div class="filter-dropdown shadow-sm" data-column="{{ loop.index0 }}" style="display: none; position: relative; background: white; border-radius: 5px; padding: 10px; z-index: 100; min-width: 200px; margin-top: 3px;">
+                                <form method="GET" action="{{ url_for('display_dqc') }}" class="d-flex flex-column gap-2">
+                                    <input type="hidden" name="column" value="{{ header }}">
+                                    <!-- Updated input group for a cleaner look -->
+                                    <div class="search-input-container">
+                                        <i class="fas fa-search search-icon"></i>
+                                        <input type="text"
+                                            class="form-control filter-input"
+                                            name="filter"
+                                            placeholder="Filter.."
+                                            value="{{ request.args.get('filter', '') if request.args.get('column') == header else '' }}">
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary btn-sm flex-grow-1 apply-filter">
+                                            <i class="fas fa-check me-1"></i> Apply
+                                        </button>
+                                        <a href="{{ url_for('display_dqc') }}" class="btn btn-outline-secondary btn-sm flex-grow-1 clear-filter">
+                                            <i class="fas fa-times me-1"></i> Clear
+                                        </a>
+                                    </div>
+                                </form>
+                            </div>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody id="configTableBody">
+                        {% if not config_data %}
+                        <tr class="align-middle text-center">
+                            <td colspan="{{ headers|length + 1 }}" class="py-3">
+                                <h5 class="text-muted mb-1">No data to display.</h5>
+                                <p class="text-secondary">Please check your filter criteria or <a href="{{ url_for('display_dqc') }}">clear all filters</a> to see available data.</p>
+                            </td>
+                        </tr>
+                        {% else %}
+                        {% for item in config_data %}
+                        <tr class="align-middle">
+                            <td class="px-1 py-1">
+                                <div class="d-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1 edit-btn"
+                                            data-bs-toggle="modal" data-bs-target="#editJobModal"
+                                            {% for header in headers %}data-{{ header|lower|replace(' ', '_') }}="{{ item.get(header, '') }}" {% endfor %}
+                                            data-filename="{{ item.get('DqcId') }}">
+                                        <i class="fas fa-edit"></i>
+                                        <span>Edit</span>
+                                    </button>
+                                    <form method="POST" action="{{ url_for('display_dqc', page=page) }}" class="d-inline">
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="delete_DqcId" value="{{ item.get('DqcId') }}">
+                                        <input type="hidden" name="delete_BatchName" value="{{ item.get('BatchName') }}">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1"
+                                                onclick="confirmDelete('{{ item.get('DqcId') }}', '{{ item.get('BatchName') }}', this.form)">
+                                            <i class="fas fa-trash-alt"></i>
+                                            <span>Delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                            {% for header in headers %}
+                            <td class="px-4 py-3">
+                                <div>{{ item.get(header, '') }}</div>
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+        {% if total_pages > 1 %}
+        <!-- Single Edit Modal outside the table -->
+        <div class="modal fade" id="editJobModal" tabindex="-1" aria-labelledby="editJobModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content glass-effect">
+                    <div class="modal-header">
+                        <h5 class="modal-title text-gradient" id="editJobModalLabel">Edit Data Quality</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form method="POST" action="{{ url_for('display_dqc') }}" id="editForm" class="needs-validation" novalidate>
+                            <input type="hidden" name="action" value="update">
+                            <input type="hidden" name="update_filename" id="update-filename-input">
+                            <div class="row g-3">
+                                {% for header in headers %}
+                                <div class="col-md-3">
+                                    <label for="update_{{ header }}" class="form-label small text-muted">
+                                        {{ header }}
+                                    </label>
+                                    <input type="text"
+                                        class="form-control form-control-sm"
+                                        id="update_{{ header }}"
+                                        name="update_{{ header }}"
+                                        value="">
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-primary btn-sm d-flex align-items-center gap-2">
+                                    <i class="fas fa-save"></i>
+                                    <span>Save Changes</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% set page = page|default(1)|int %}
+        {% set window_size = 2 %}
+        {% set start_page = [1, page - window_size]|max %}
+        {% set end_page = [total_pages, page + window_size]|min %}
+        
+        <div id="pagination-controls" class="d-flex justify-content-center gap-2 mt-4">
+            <!-- Previous button -->
+            <a href="{{ url_for('display_dqc', page=page-1, filter=request.args.get('filter', ''), column=request.args.get('column', '')) }}"
+               class="btn btn-sm {% if page <= 1 %}btn-secondary disabled{% else %}btn-outline-primary{% endif %}">
+                ←
+            </a>
+
+            <!-- First page -->
+            {% if start_page > 1 %}
+            <a href="{{ url_for('display_dqc', page=1, filter=request.args.get('filter', ''), column=request.args.get('column', '')) }}"
+               class="btn btn-sm btn-outline-primary">1</a>
+            {% endif %}
+
+            <!-- Ellipsis -->
+            {% if start_page > 2 %}
+            <span class="px-2 text-muted">...</span>
+            {% endif %}
+
+            <!-- Page numbers -->
+            {% for i in range(start_page, end_page + 1) %}
+            <a href="{{ url_for('display_dqc', page=i, filter=request.args.get('filter', ''), column=request.args.get('column', '')) }}"
+               class="btn btn-sm {% if i == page %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                {{ i }}
+            </a>
+            {% endfor %}
+
+            <!-- Ellipsis -->
+            {% if end_page < total_pages - 1 %}
+            <span class="px-2 text-muted">...</span>
+            {% endif %}
+
+            <!-- Last page -->
+            {% if end_page < total_pages %}
+            <a href="{{ url_for('display_dqc', page=total_pages, filter=request.args.get('filter', ''), column=request.args.get('column', '')) }}"
+               class="btn btn-sm btn-outline-primary">{{ total_pages }}</a>
+            {% endif %}
+
+            <!-- Next button -->
+            <a href="{{ url_for('display_dqc', page=page+1, filter=request.args.get('filter', ''), column=request.args.get('column', '')) }}"
+               class="btn btn-sm {% if page >= total_pages %}btn-secondary disabled{% else %}btn-outline-primary{% endif %}">
+                →
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="container mt-5">
+        <!-- Refactored collapsible section -->
+        <div class="card shadow-lg border-0 glass-effect mt-4">
+            <!-- Collapsible header/button -->
+            <button class="collapsible-button" type="button" id="addSparkDQCToggle">
+                <h5 class="mb-0 text-gradient d-flex align-items-center">
+                    <i class="fas fa-plus-circle me-2"></i>
+                    Add DQC
+                </h5>
+                <i class="fas fa-chevron-down collapse-icon"></i>
+            </button>
+                <!-- Collapsible content -->
+                <div class="collapsible-content" id="addJobForm">
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('display_dqc') }}" id="addForm" class="needs-validation" novalidate>
+                            <input type="hidden" name="action" value="add">
+                            <div class="row g-3">
+                                {% for header in headers %}
+                                <div class="col-md-4">
+                                    <div class="form-floating mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="{{ header }}"
+                                            name="{{ header }}"
+                                            placeholder="{{ header }}"
+                                            {% if header not in ['RefTable'] %} required {% endif %}>
+                                        <label for="{{ header }}" class="form-label">{{ header }}</label>
+                                        <div class="invalid-feedback">
+                                            Please provide a value for {{ header }}.
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                                <!-- End of example fields -->
+                            </div>
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary d-flex align-items-center gap-2">
+                                    <i class="fas fa-plus"></i>
+                                    <span>Add New</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modern Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    // Populate modal fields with row data on edit
+    document.addEventListener('DOMContentLoaded', function() {
+        const editModal = document.getElementById('editJobModal');
+        const editForm = document.getElementById('editForm');
+        const updateFilenameInput = document.getElementById('update-filename-input');
+        const editButtons = document.querySelectorAll('.edit-btn');
+        const headerKeys = {{ header_keys|tojson }};
+    const headerIds = {{ header_ids|tojson }};
+        editButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                updateFilenameInput.value = btn.getAttribute('data-filename');
+                for (let i = 0; i < headerKeys.length; i++) {
+                    const field = editForm.querySelector('#' + headerIds[i]);
+                    if (field) {
+                        field.value = btn.getAttribute('data-' + headerKeys[i]) || '';
+                    }
+                }
+            });
+        });
+    });
+    // Modern delete confirmation using SweetAlert2
+    function confirmDelete(DqcId,BatchName,form) {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: `Are you sure you want to delete "${DqcId}" and "${BatchName}"? This action cannot be undone.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+    }
+
+    // Enhanced form validation with modern UI feedback
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle edit row collapse behavior
+        const editButtons = document.querySelectorAll('[data-bs-toggle="collapse"]');
+        editButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                const targetId = this.getAttribute('data-bs-target');
+                const allCollapse = document.querySelectorAll('.collapse');
+                
+                // Close all other open edit forms
+                allCollapse.forEach(collapse => {
+                    if (collapse.id !== targetId.substring(1) && collapse.classList.contains('show')) {
+                        collapse.classList.remove('show');
+                    }
+                });
+            });
+        });
+
+        const forms = document.querySelectorAll('.needs-validation');
+        forms.forEach(form => {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    // Show validation messages with animation
+                    const invalidInputs = form.querySelectorAll(':invalid');
+                    invalidInputs.forEach(input => {
+                        input.parentElement.classList.add('was-validated');
+                        
+                        // Add shake animation
+                        input.classList.add('animate__animated', 'animate__shakeX');
+                        setTimeout(() => {
+                            input.classList.remove('animate__animated', 'animate__shakeX');
+                        }, 1000);
+                    });
+                }
+                
+                form.classList.add('was-validated');
+            }, false);
+        });
+
+        // Initialize tooltips
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function(tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        // Add animation to success messages
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            alert.classList.add('animate__animated', 'animate__fadeIn');
+        });
+
+        // Enhanced filter functionality
+        const filterIcons = document.querySelectorAll('.filter-icon');
+        filterIcons.forEach(icon => {
+            icon.addEventListener('click', function (event) {
+                // Prevents the click event on the icon from reaching the document listener.
+                event.stopPropagation();
+                
+                const column = this.getAttribute('data-column');
+                const dropdown = document.querySelector(`.filter-dropdown[data-column="${column}"]`);
+
+                // Close all other dropdowns
+                document.querySelectorAll('.filter-dropdown').forEach(d => {
+                    if (d !== dropdown) {
+                        d.style.display = 'none';
+                    }
+                });
+
+                // Correct toggle logic
+                if (dropdown.style.display === 'none' || dropdown.style.display === '') {
+                    dropdown.style.display = 'block';
+                } else {
+                    dropdown.style.display = 'none';
+                }
+            });
+        });
+
+        // This listener is critical. It prevents clicks inside a dropdown from closing it.
+        const filterDropdowns = document.querySelectorAll('.filter-dropdown');
+        filterDropdowns.forEach(dropdown => {
+            dropdown.addEventListener('click', function (event) {
+                event.stopPropagation();
+            });
+        });
+
+        // This global listener closes any open dropdown when you click anywhere else on the page.
+        document.addEventListener('click', function () {
+            document.querySelectorAll('.filter-dropdown').forEach(d => {
+                d.style.display = 'none';
+            });
+        });
+
+        const toggleButton = document.getElementById('addSparkDQCToggle');
+        const content = document.getElementById('addJobForm');
+
+        // Set the initial state to collapsed
+        content.classList.remove('show');
+
+        // Toggle the content on button click
+        toggleButton.addEventListener('click', function () {
+            this.classList.toggle('active');
+            content.classList.toggle('show');
+        });
+
+        const editJobModal = document.getElementById('editJobModal');
+        editJobModal.addEventListener('show.bs.modal', function(event) {
+            // Button that triggered the modal
+            const button = event.relatedTarget;
+            
+            // Get the filename for the hidden input
+            updateFilenameInput.value = button.getAttribute('data-filename');
+            
+            // Update all form fields dynamically using the headerKeys
+            for (let i = 0; i < headerKeys.length; i++) {
+                const field = editForm.querySelector('#' + headerIds[i]);
+                if (field) {
+                    field.value = button.getAttribute('data-' + headerKeys[i]) || '';
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>
